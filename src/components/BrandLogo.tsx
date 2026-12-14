@@ -1,164 +1,181 @@
-import React from 'react';
-import { View, ViewStyle } from 'react-native';
-import Svg, { Path, Rect, Circle, G, Polygon } from 'react-native-svg';
+import React from "react";
+import { View, ViewStyle, Text, StyleSheet } from "react-native";
+import Svg, {
+  Path,
+  Rect,
+  G,
+  Polygon,
+  Defs,
+  LinearGradient,
+  Stop,
+} from "react-native-svg";
+import { colors } from "@/theme/tokens";
 
 export interface BrandLogoProps {
   size?: number;
-  variant?: 'lock' | 'shield';
+  variant?: "mark" | "lock" | "shield" | "horizontal" | "stacked";
   showBackground?: boolean;
   style?: ViewStyle;
 }
 
 /**
- * BrandLogo - Oficjalny wektorowy logotyp DocuLocker.
+ * BrandLogo - Oficjalny wektorowy logotyp i sygnet DocuLocker.
  *
- * Zaprojektowany w oparciu o czyste ksztalty geometryczne, styl wektorowy (Figma/Illustrator),
- * solidne kolory (Electric Blue #007BFF / Deep Navy #0B1938 / Teal #00B4D8 / Crisp White #FFFFFF)
- * oraz subtelne cienie glebi wedlug wytycznych Material Design 3.
+ * Zgodny z nowa tozsamoscia wizualna:
+ * - Centralny bialy dokument z zagietym prawym gornym rogiem (#FFFFFF).
+ * - Dwa dynamiczne, oplywowe luki ochronne obejmujace dokument:
+ *   - Gorny-lewy luk: Gradient turkusu/cyjanu (#06B6D4 -> #0D9488).
+ *   - Dolny-prawy luk: Gradient swiezej miety/szmaragdu (#10B981 -> #4ADE80).
+ * - Opcjonalne ciemnogranatowe tlo (#0B111E) w standardzie Adaptive Icon.
  */
 export const BrandLogo: React.FC<BrandLogoProps> = ({
   size = 48,
-  variant = 'lock',
+  variant = "mark",
   showBackground = false,
   style,
 }) => {
-  const viewBox = showBackground
-    ? '0 0 100 100'
-    : variant === 'lock'
-      ? '24 18 58 64'
-      : '26 18 48 66';
+  // Dla wariantow tekstowych (horizontal / stacked) renderujemy sygnet wraz z logotypem
+  if (variant === "horizontal") {
+    return (
+      <View style={[styles.horizontalContainer, style]}>
+        <BrandLogo size={size} variant="mark" showBackground={showBackground} />
+        <View style={styles.horizontalTextWrapper}>
+          <Text style={[styles.brandTextDocu, { fontSize: size * 0.42 }]}>
+            Docu
+          </Text>
+          <Text style={[styles.brandTextLocker, { fontSize: size * 0.42 }]}>
+            Locker
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
+  if (variant === "stacked") {
+    return (
+      <View style={[styles.stackedContainer, style]}>
+        <BrandLogo size={size} variant="mark" showBackground={showBackground} />
+        <View style={styles.stackedTextWrapper}>
+          <Text style={[styles.brandTextDocu, { fontSize: size * 0.28 }]}>
+            Docu
+          </Text>
+          <Text
+            style={[
+              styles.brandTextLocker,
+              { fontSize: size * 0.28, marginLeft: 4 },
+            ]}
+          >
+            Locker
+          </Text>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={[{ width: size, height: size }, style]}>
-      <Svg width={size} height={size} viewBox={viewBox} fill="none">
+      <Svg width={size} height={size} viewBox="0 0 100 100" fill="none">
+        <Defs>
+          {/* Gradient dla lewego/gornego luku (Turkus / Cyjan) */}
+          <LinearGradient id="tealGrad" x1="0.1" y1="0.1" x2="0.8" y2="0.8">
+            <Stop offset="0%" stopColor="#2DD4BF" />
+            <Stop offset="50%" stopColor="#06B6D4" />
+            <Stop offset="100%" stopColor="#0F766E" />
+          </LinearGradient>
+
+          {/* Gradient dla prawego/dolnego luku (Swieza zielen / Mieta) */}
+          <LinearGradient id="mintGrad" x1="0.2" y1="0.2" x2="0.9" y2="0.9">
+            <Stop offset="0%" stopColor="#4ADE80" />
+            <Stop offset="50%" stopColor="#22C55E" />
+            <Stop offset="100%" stopColor="#0D9488" />
+          </LinearGradient>
+        </Defs>
+
         {showBackground && (
-          // Squircle Background (M3 / HIG 2025 standard)
+          // Squircle tlo w kolorze Dark Navy (#0B111E)
           <Rect
             x="2"
             y="2"
             width="96"
             height="96"
-            rx="22"
-            fill="#0B1938"
-            stroke="#1E3A5F"
+            rx="24"
+            fill="#0B111E"
+            stroke="#1E2D47"
             strokeWidth="1.5"
           />
         )}
 
-        {variant === 'lock' ? (
-          // OPTION 1: Minimalist Document + Bold Electric Blue Padlock Clasp
-          <G id="doc-locker-option-1">
-            {/* Cien dokumentu */}
+        <G id="doculocker-official-symbol">
+          {/* LEWE / GORNE SKRZYDLO (TEAL/CYAN) */}
+          <Path
+            d="M 52 16 C 30 16 14 32 14 54 C 14 62 17 69 22 75 C 24 72 26 67 27 61 C 24 45 35 28 50 25 C 57 23 64 24 70 27 C 65 20 59 16 52 16 Z"
+            fill="url(#tealGrad)"
+          />
+
+          {/* PRAWE / DOLNE SKRZYDLO (MINT/EMERALD) */}
+          <Path
+            d="M 48 84 C 70 84 86 68 86 46 C 86 38 83 31 78 25 C 76 28 74 33 73 39 C 76 55 65 72 50 75 C 43 77 36 76 30 73 C 35 80 41 84 48 84 Z"
+            fill="url(#mintGrad)"
+          />
+
+          {/* CENTRALNY BIALY DOKUMENT */}
+          <G id="document-sheet">
+            {/* Cien pod dokumentem */}
             <Path
-              d="M27 20 L61 20 L75 34 L75 78 L27 78 Z"
-              fill="rgba(4, 12, 28, 0.35)"
-              transform="translate(2, 2)"
+              d="M 33 26 H 55 L 67 38 V 74 H 33 Z"
+              fill="rgba(0, 0, 0, 0.25)"
+              transform="translate(1.5, 2)"
             />
 
-            {/* Cialo dokumentu (biale) */}
-            <Path
-              d="M27 20 H61 L75 34 V78 H27 Z"
-              fill="#FFFFFF"
-            />
+            {/* Cialo dokumentu (czysta biel) */}
+            <Path d="M 33 26 H 55 L 67 38 V 74 H 33 Z" fill="#FFFFFF" />
 
-            {/* Zagiecie rogu */}
-            <Polygon
-              points="61,20 75,34 61,34"
-              fill="#CBD5E1"
-            />
+            {/* Zagiecie rogu dokumentu */}
+            <Polygon points="55,26 67,38 55,38" fill="#CBD5E1" />
             <Path
-              d="M61 20 V34 H75"
+              d="M 55 26 V 38 H 67"
               stroke="#94A3B8"
               strokeWidth="0.8"
               strokeLinejoin="round"
             />
 
-            {/* Linie wektorowe tekstu na dokumencie */}
-            <Rect x="33" y="30" width="22" height="3" rx="1.5" fill="#E2E8F0" />
-            <Rect x="33" y="37" width="34" height="3" rx="1.5" fill="#E2E8F0" />
-            <Rect x="33" y="44" width="28" height="3" rx="1.5" fill="#E2E8F0" />
-            <Rect x="33" y="51" width="18" height="3" rx="1.5" fill="#E2E8F0" />
-
-            {/* Cien klodki */}
-            <Rect
-              x="50"
-              y="52"
-              width="30"
-              height="25"
-              rx="4"
-              fill="rgba(4, 12, 28, 0.4)"
-              transform="translate(1.5, 1.5)"
-            />
-
-            {/* Palak klodki (Shackle) */}
-            <Path
-              d="M57 52 V44 C57 39.5 60.5 36 65 36 C69.5 36 73 39.5 73 44 V52"
-              stroke="#0056B3"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-
-            {/* Cialo klodki (Solid Electric Blue) */}
-            <Rect
-              x="50"
-              y="52"
-              width="30"
-              height="25"
-              rx="5"
-              fill="#007BFF"
-            />
-
-            {/* Dziurka od klucza (Keyhole) */}
-            <Circle cx="65" cy="62" r="2.5" fill="#0B1938" />
-            <Path
-              d="M63.8 62 H66.2 L67 69 H63 Z"
-              fill="#0B1938"
-            />
+            {/* Subtelne wektorowe linie tekstu paragonu */}
+            <Rect x="38" y="44" width="16" height="3" rx="1.5" fill="#E2E8F0" />
+            <Rect x="38" y="51" width="23" height="3" rx="1.5" fill="#E2E8F0" />
+            <Rect x="38" y="58" width="19" height="3" rx="1.5" fill="#E2E8F0" />
           </G>
-        ) : (
-          // OPTION 2: Geometric Protective Shield + Document Peek
-          <G id="doc-locker-option-2">
-            {/* Dokument wyziera zza tarczy */}
-            <Path
-              d="M32 20 H56 L68 32 V54 H32 Z"
-              fill="#FFFFFF"
-            />
-            <Polygon
-              points="56,20 68,32 56,32"
-              fill="#CBD5E1"
-            />
-            <Rect x="38" y="28" width="14" height="2.5" rx="1.25" fill="#E2E8F0" />
-            <Rect x="38" y="34" width="22" height="2.5" rx="1.25" fill="#E2E8F0" />
-
-            {/* Zewnetrzna tarcza w odcieniu Vibrant Teal */}
-            <Path
-              d="M50 36 L72 44 V60 C72 72 50 82 50 82 C50 82 28 72 28 60 V44 Z"
-              fill="#00B4D8"
-              stroke="#0096B4"
-              strokeWidth="1"
-            />
-
-            {/* Wewnetrzna warstwa tarczy w odcieniu Deep Cyan */}
-            <Path
-              d="M50 42 L66 48 V59 C66 68 50 76 50 76 C50 76 34 68 34 59 V48 Z"
-              fill="#007791"
-            />
-
-            {/* Subtelny pionowy podzial fasetowy dla efektu 3D */}
-            <Path
-              d="M50 42 L66 48 V59 C66 68 50 76 50 76 V42 Z"
-              fill="rgba(0, 0, 0, 0.15)"
-            />
-
-            {/* Dziurka od klucza w centrum tarczy */}
-            <Circle cx="50" cy="56" r="3" fill="#0B1938" />
-            <Path
-              d="M48.5 56 H51.5 L52.5 65 H47.5 Z"
-              fill="#0B1938"
-            />
-          </G>
-        )}
+        </G>
       </Svg>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  horizontalContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  horizontalTextWrapper: {
+    marginLeft: 10,
+    justifyContent: "center",
+  },
+  stackedContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stackedTextWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 6,
+  },
+  brandTextDocu: {
+    color: "#FFFFFF",
+    fontWeight: "800",
+    letterSpacing: -0.5,
+  },
+  brandTextLocker: {
+    color: "#2DD4BF",
+    fontWeight: "700",
+    letterSpacing: -0.5,
+  },
+});
